@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrimeArtifact — Premium Free Online Utility Tools | Private & Ad-Free</title>
+  <meta name="description"
+    content="PrimeArtifact offers a suite of high-performance, private, and free online utility tools. From AI assistants and text processors to secure generators and time calculators, everything works in your browser with no login, no ads, and 100% privacy.">
+  <meta name="keywords" content="free online tools, time calculator, age calculator, password generator, qr code generator, word counter, text converter, secure clipboard, private notepad, ai assistant, primeartifact">
+  <meta name="author" content="PrimeArtifact">
+  
+  <!-- Robots & Canonical -->
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://primeartifact.com/">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://primeartifact.com/">
+  <meta property="og:title" content="PrimeArtifact — Premium Free Online Utility Tools | Private & Ad-Free">
+  <meta property="og:description"
+    content="Access premium utility tools for text, passwords, and time management. 100% private, no login required, no tracking. Fast and secure browser-based artifacts.">
+  <meta property="og:image" content="https://primeartifact.com/assets/og-image.png">
+  <meta property="og:site_name" content="PrimeArtifact">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://primeartifact.com/">
+  <meta name="twitter:title" content="PrimeArtifact — Premium Free Online Utility Tools | Private & Ad-Free">
+  <meta name="twitter:description"
+    content="High-performance online artifacts for everyday tasks. No ads. No tracking. No login. Just pure utility.">
+  <meta name="twitter:image" content="https://primeartifact.com/assets/og-image.png">
+
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <script src="js/interactive.js"></script>
+  <style>
+    .hero {
+      text-align: center;
+      padding: var(--space-3xl) 0 var(--space-xl);
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero__title {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+      line-height: 1.12;
+      margin-bottom: var(--space-md);
+    }
+
+    .hero__subtitle {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto var(--space-lg);
+      line-height: 1.65;
+    }
+
+    .hero__stats {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-xl);
+      margin-top: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .hero__stat {
+      text-align: center;
+    }
+
+    .hero__stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .hero__stat-label {
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .tool-card {
+      padding: var(--space-lg);
+      text-decoration: none;
+      display: block;
+      transition: transform var(--transition-base), box-shadow var(--transition-base);
+    }
+
+    .tool-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .tool-card__icon {
+      font-size: 1.5rem;
+      margin-bottom: var(--space-sm);
+      display: block;
+    }
+
+    .tool-card__name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .tool-card__desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Distinct styling for Recent Artifacts */
+    .tool-card--recent {
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      background: linear-gradient(135deg, rgba(74, 111, 165, 0.06), rgba(0,0,0,0));
+      border: 1px solid var(--accent-border);
+    }
+
+    .tool-card--recent:hover {
+      background: linear-gradient(135deg, rgba(74, 111, 165, 0.12), rgba(0,0,0,0));
+      box-shadow: 0 8px 24px rgba(74, 111, 165, 0.08);
+      border-color: rgba(74, 111, 165, 0.4);
+    }
+    
+    .tool-card--recent .tool-card__icon {
+      margin-bottom: 0;
+      font-size: 1.2rem;
+    }
+    
+    .tool-card--recent .tool-card__name {
+      margin-bottom: 0;
+      font-size: 0.9rem;
+    }
+    
+    .tool-card--recent .tool-card__desc {
+      display: none;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-md);
+      margin-top: var(--space-2xl);
+    }
+
+    .cta-section {
+      text-align: center;
+      margin: var(--space-3xl) 0 var(--space-xl);
+      padding: var(--space-2xl);
+    }
+
+    .cta-section h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .cta-section p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      max-width: 450px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+      .hero__title {
+        font-size: 1.75rem;
+      }
+
+      .hero__subtitle {
+        font-size: 0.92rem;
+      }
+
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero__stats {
+        gap: var(--space-lg);
+      }
+    }
+  </style>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "PrimeArtifact",
+    "url": "https://primeartifact.com",
+    "description": "Premium free online utility tools — private, ad-free, no login required.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://primeartifact.com/?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+  <!-- Clean, Interactive Tech Network Background for Home Page -->
+  <canvas id="home-canvas"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; opacity: 0.5;"></canvas>
+
+  <nav class="navbar"></nav>
+  <script src="js/navbar.js"></script>
+
+  <main class="page">
+    <div class="container">
+      <section class="hero animate-in">
+        <h1 class="hero__title">Every artifact you need.<br>One place. No login.</h1>
+        <p class="hero__subtitle">
+          Free browser-based artifacts for text, passwords, codes, and more.
+          Fast, private, and works entirely in your browser.
+        </p>
+        <div class="hero__stats">
+          <div class="hero__stat">
+            <div class="hero__stat-value">10+</div>
+            <div class="hero__stat-label">Free Artifacts</div>
+          </div>
+          <div class="hero__stat">
+            <div class="hero__stat-value">0</div>
+            <div class="hero__stat-label">Ads</div>
+          </div>
+          <div class="hero__stat">
+            <div class="hero__stat-value">0</div>
+            <div class="hero__stat-label">Data Collected</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="recent-artifacts" style="display: none; margin-bottom: var(--space-3xl);">
+        <div class="section-title animate-in" style="color: var(--accent); font-weight: 700;">Your Recent Artifacts</div>
+        <div class="tools-grid" id="recent-grid"></div>
+      </section>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          try {
+            var recentStr = localStorage.getItem('prime_recent');
+            if (!recentStr) return;
+            var recent = JSON.parse(recentStr);
+            if (!recent || recent.length === 0) return;
+            
+            var grid = document.getElementById('recent-grid');
+            var added = false;
+            
+            recent.forEach(function(href) {
+              // Try matching without extension, then with .html (for legacy support)
+              var cleanHref = href.replace('.html', '');
+              var selector = 'a.tool-card[href="' + cleanHref + '"]';
+              var original = document.querySelector(selector);
+              
+              if (!original) {
+                original = document.querySelector('a.tool-card[href="' + cleanHref + '.html' + '"]');
+              }
+
+              if (original) {
+                var clone = original.cloneNode(true);
+                clone.classList.remove('animate-in');
+                clone.classList.add('tool-card--recent');
+                grid.appendChild(clone);
+                added = true;
+              }
+            });
+            
+            if (added) {
+              document.getElementById('recent-artifacts').style.display = 'block';
+            }
+          } catch(e) {}
+        });
+      </script>
+
+      <section id="ai-tools">
+        <div class="section-title animate-in" style="color: var(--accent); border-bottom-color: var(--accent-border);">AI Artifacts</div>
+        <div class="tools-grid">
+          <a href="tools/ai/chat" class="glass tool-card animate-in" style="border-color: rgba(74, 111, 165, 0.4); background: linear-gradient(135deg, rgba(74, 111, 165, 0.08), rgba(0,0,0,0));">
+            <span class="tool-card__icon">🤖</span>
+            <div class="tool-card__name">PrimeArtifact AI Assistant</div>
+            <div class="tool-card__desc">Powerful, private AI assistant powered by high-performance infrastructure. No login required.</div>
+          </a>
+        </div>
+      </section>
+
+      <section id="text-tools">
+        <div class="section-title animate-in">Text Artifacts</div>
+        <div class="tools-grid">
+          <a href="tools/text/word-counter" class="glass tool-card animate-in">
+            <span class="tool-card__icon">123</span>
+            <div class="tool-card__name">Word & Character Counter</div>
+            <div class="tool-card__desc">Count words, characters, sentences, and paragraphs in real-time. Estimate reading
+              time.</div>
+          </a>
+          <a href="tools/text/case-converter" class="glass tool-card animate-in">
+            <span class="tool-card__icon">Aa</span>
+            <div class="tool-card__name">Text Case Converter</div>
+            <div class="tool-card__desc">Convert text to UPPERCASE, lowercase, Title Case, camelCase, snake_case, and
+              more.</div>
+          </a>
+          <a href="tools/text/fancy-text" class="glass tool-card animate-in">
+            <span class="tool-card__icon">𝓕</span>
+            <div class="tool-card__name">Fancy Text Generator</div>
+            <div class="tool-card__desc">Generate stylish Unicode text for Instagram bios, WhatsApp status, and more.
+            </div>
+          </a>
+          <a href="tools/text/lorem-ipsum" class="glass tool-card animate-in">
+            <span class="tool-card__icon">¶</span>
+            <div class="tool-card__name">Lorem Ipsum Generator</div>
+            <div class="tool-card__desc">Generate placeholder text — paragraphs, sentences, or words for your designs.
+            </div>
+          </a>
+          <a href="tools/text/diff-checker" class="glass tool-card animate-in">
+            <span class="tool-card__icon">≠</span>
+            <div class="tool-card__name">Diff Checker</div>
+            <div class="tool-card__desc">Compare two blocks of text and see highlighted differences instantly.</div>
+          </a>
+        </div>
+      </section>
+
+      <section id="time-tools">
+        <div class="section-title animate-in">Time Artifacts</div>
+        <div class="tools-grid">
+
+          <a href="tools/time/time-calculator" class="glass tool-card animate-in">
+            <span class="tool-card__icon">⏱️</span>
+            <div class="tool-card__name">Time Calculator</div>
+            <div class="tool-card__desc">Calculate the sum of hours and minutes easily. Add time together.</div>
+          </a>
+          <a href="tools/time/age-calculator" class="glass tool-card animate-in">
+            <span class="tool-card__icon">🎂</span>
+            <div class="tool-card__name">Age Calculator</div>
+            <div class="tool-card__desc">Calculate your exact age in years, months, days. See next birthday countdown.
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section id="generators">
+        <div class="section-title animate-in">Generators</div>
+        <div class="tools-grid">
+          <a href="tools/generators/password" class="glass tool-card animate-in">
+            <span class="tool-card__icon">🔐</span>
+            <div class="tool-card__name">Password Generator</div>
+            <div class="tool-card__desc">Generate strong, secure passwords with custom length and character options.
+            </div>
+          </a>
+          <a href="tools/generators/qr-code" class="glass tool-card animate-in">
+            <span class="tool-card__icon">▣</span>
+            <div class="tool-card__name">QR Code Generator</div>
+            <div class="tool-card__desc">Create QR codes for any text, URL, or data. Download as PNG.</div>
+          </a>
+        </div>
+      </section>
+
+      <section id="converters">
+        <div class="section-title animate-in">Converters</div>
+        <div class="tools-grid">
+          <a href="tools/converters/color-picker" class="glass tool-card animate-in">
+            <span class="tool-card__icon">🎨</span>
+            <div class="tool-card__name">Color Picker & Converter</div>
+            <div class="tool-card__desc">Pick colors and convert between HEX, RGB, HSL, and RGBA formats.</div>
+          </a>
+          <a href="tools/converters/number-to-words" class="glass tool-card animate-in">
+            <span class="tool-card__icon">#→</span>
+            <div class="tool-card__name">Number to Words</div>
+            <div class="tool-card__desc">Convert numbers to words in Indian (Lakhs, Crores) and International systems.
+            </div>
+          </a>
+          <a href="tools/converters/url-encoder" class="glass tool-card animate-in">
+            <span class="tool-card__icon">🔗</span>
+            <div class="tool-card__name">URL Encoder / Decoder</div>
+            <div class="tool-card__desc">Encode or decode URLs for safe use in web addresses.</div>
+          </a>
+          <a href="tools/converters/unit-converter" class="glass tool-card animate-in">
+            <span class="tool-card__icon">📏</span>
+            <div class="tool-card__name">Unit Converter</div>
+            <div class="tool-card__desc">Convert Length, Weight, and Temperature units instantly.</div>
+          </a>
+        </div>
+      </section>
+
+      <section id="utility-artifacts">
+        <div class="section-title animate-in">Utility Artifacts</div>
+        <div class="tools-grid">
+          <a href="tools/utility/notepad" class="glass tool-card animate-in">
+            <span class="tool-card__icon">📝</span>
+            <div class="tool-card__name">Online Notepad</div>
+            <div class="tool-card__desc">Quick scratchpad that auto-saves to your browser. Private, no cloud.</div>
+          </a>
+          <a href="tools/utility/clipboard" class="glass tool-card animate-in">
+            <span class="tool-card__icon">📋</span>
+            <div class="tool-card__name">Secure Clipboard</div>
+            <div class="tool-card__desc">End-to-End encrypted text sync across devices. Secure and 100% private.</div>
+          </a>
+        </div>
+      </section>
+
+      <section class="glass cta-section animate-in">
+        <h2>More tools coming soon</h2>
+        <p>We're continuously adding new tools. Have a suggestion? <a href="pages/contact"
+            style="color:var(--accent);text-decoration:underline;">Let us know</a> what you'd like to see next.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-md);">
+        <p>© 2026 <a href="/">PrimeArtifact</a> — Free online artifacts. No login. No tracking. No nonsense.</p>
+        <div style="display:flex;gap:var(--space-md);font-size:0.82rem;">
+          <a href="pages/about" style="color:var(--text-tertiary);text-decoration:none;">About</a>
+          <a href="pages/privacy" style="color:var(--text-tertiary);text-decoration:none;">Privacy</a>
+          <a href="pages/contact" style="color:var(--text-tertiary);text-decoration:none;">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Network Background Script -->
+  <script>
+    const cvs = document.getElementById('home-canvas');
+    const ctx = cvs.getContext('2d');
+    let width, height;
+    let particles = [];
+
+    function init() {
+      width = cvs.width = window.innerWidth;
+      height = cvs.height = window.innerHeight;
+      particles = [];
+      let count = window.innerWidth < 768 ? 40 : 100;
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: (Math.random() - 0.5) * 0.5
+        });
+      }
+    }
+
+    window.addEventListener('resize', init);
+    init();
+
+    let mouse = { x: -1000, y: -1000 };
+    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      let themeColor = getComputedStyle(document.body).getPropertyValue('--text-tertiary').trim() || '#8b909e';
+
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = themeColor;
+        ctx.fill();
+      });
+
+      // Draw lines
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          let dx = particles[i].x - particles[j].x;
+          let dy = particles[i].y - particles[j].y;
+          let dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.strokeStyle = themeColor;
+            ctx.globalAlpha = 1 - (dist / 120);
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
+        // Connect to mouse
+        let dx = particles[i].x - mouse.x;
+        let dy = particles[i].y - mouse.y;
+        let dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 150) {
+          ctx.beginPath();
+          ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4a6fa5';
+          ctx.globalAlpha = 1 - (dist / 150);
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+
+</html>

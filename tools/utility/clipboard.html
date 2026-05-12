@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Online Clipboard | Zero-Knowledge Text Sharing | PrimeArtifact</title>
+  <meta name="description"
+    content="Create zero-knowledge secure text shares with short codes, private links, configurable expiry, and burn-after-read delivery.">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="icon" href="../../assets/favicon.png" type="image/png">
+  <link rel="manifest" href="../../manifest.json">
+  <script src="../../js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <meta name="turnstile-site-key" content="">
+  <style>
+    .clipboard-shell {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .clipboard-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .clip-status {
+      min-height: 22px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: var(--space-sm);
+    }
+
+    .clip-status[data-state="error"],
+    .clip-status[data-state="danger"] {
+      color: var(--error);
+    }
+
+    .clip-status[data-state="success"] {
+      color: var(--success);
+    }
+
+    .clip-control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .clip-badge-row {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-md);
+    }
+
+    .clip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .clip-divider {
+      height: 1px;
+      background: var(--divider);
+      margin: var(--space-md) 0;
+    }
+
+    .clip-output {
+      display: none;
+    }
+
+    .clip-output textarea {
+      min-height: 220px;
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    .clip-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clip-field label {
+      font-size: 0.76rem;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+
+    .clip-field-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .clip-field-row .ctrl-input,
+    .clip-field-row .textarea {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .clip-share-results {
+      display: none;
+      margin-top: var(--space-md);
+    }
+
+    .clip-result-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .clip-result-card {
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .clip-code-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 var(--space-lg);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      border: 1px dashed var(--accent-border);
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      letter-spacing: 0.22em;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .clip-qr-panel {
+      display: grid;
+      place-items: center;
+      min-height: 220px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-medium);
+      background: rgba(255, 255, 255, 0.04);
+      padding: var(--space-md);
+    }
+
+    .clip-qr-panel img {
+      border-radius: var(--radius-sm);
+      background: #fff;
+      padding: 12px;
+    }
+
+    .clip-qr-empty {
+      font-size: 0.84rem;
+      color: var(--text-tertiary);
+      text-align: center;
+      max-width: 220px;
+    }
+
+    .clip-metadata {
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm) var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .clip-meta-item {
+      padding: var(--space-sm);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-light);
+    }
+
+    .clip-meta-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .clip-meta-value {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .clip-actions {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      margin-top: var(--space-md);
+    }
+
+    .clip-helper {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .clip-counter {
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+      text-align: right;
+      margin-top: 8px;
+    }
+
+    .clip-counter[data-state="danger"] {
+      color: var(--error);
+    }
+
+    @media (max-width: 960px) {
+      .clipboard-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .clip-control-grid,
+      .clip-metadata {
+        grid-template-columns: 1fr;
+      }
+
+      .clip-field-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .clip-code-pill {
+        font-size: 1.15rem;
+        letter-spacing: 0.16em;
+      }
+    }
+  </style>
+
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://primeartifact.com/tools/utility/clipboard">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://primeartifact.com/tools/utility/clipboard">
+  <meta property="og:title" content="Secure Online Clipboard | Zero-Knowledge Text Sharing | PrimeArtifact">
+  <meta property="og:description"
+    content="Share text securely with short codes, private links, configurable expiry, and optional burn-after-read delivery.">
+  <meta property="og:image" content="https://primeartifact.com/assets/og-image.png">
+  <meta property="og:site_name" content="PrimeArtifact">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Secure Online Clipboard | Zero-Knowledge Text Sharing | PrimeArtifact">
+  <meta name="twitter:description"
+    content="Create zero-knowledge secure text shares that decrypt only in the browser.">
+  <meta name="twitter:image" content="https://primeartifact.com/assets/og-image.png">
+
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Secure Online Clipboard",
+  "url": "https://primeartifact.com/tools/utility/clipboard",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "Zero-knowledge text sharing with private links, short codes, configurable expiry, and browser-side decryption."
+}
+  </script>
+</head>
+
+<body>
+  <nav class="navbar"></nav>
+  <script src="../../js/navbar.js"></script>
+
+  <main class="page">
+    
+    <div class="container container--wide">
+      <header class="page-header animate-in">
+        <div class="page-header__breadcrumb">
+          <a href="../../">Home</a>
+          <span class="page-header__breadcrumb-sep">/</span>
+          <span>Everyday Artifacts</span>
+        </div>
+        <h1 class="page-header__title">Secure Online Clipboard <button class="faq-inline-btn" id="open-faq" title="Help & FAQs"><i class="fas fa-question-circle"></i></button></h1>
+        <p class="page-header__subtitle">Zero-knowledge text sharing with short codes, private links, configurable expiry, and optional burn-after-read delivery.</p>
+      </header>
+
+      <div class="clip-badge-row animate-in">
+        <div class="clip-badge">Zero-knowledge encryption</div>
+        <div class="clip-badge">1h / 24h / 7d expiry</div>
+        <div class="clip-badge">Code + link retrieval</div>
+        <div class="clip-badge">Burn after read</div>
+      </div>
+
+      <div class="clipboard-shell">
+        <section class="clipboard-column">
+          <div class="glass glass--static input-panel animate-in">
+        
+            <div class="input-panel__header">
+              <span class="input-panel__title">Create Secure Clip</span>
+            </div>
+
+            <p class="clip-helper">Your text is encrypted in this browser before upload. The server stores ciphertext only. The decryption key lives in the share link fragment or can be shared separately with the short code.</p>
+
+            <textarea id="clip-compose-text" class="textarea" placeholder="Paste the text you want to share securely..." spellcheck="false"></textarea>
+            <div id="clip-text-counter" class="clip-counter">0 B / 64 KB</div>
+
+            <div class="clip-control-grid">
+              <div class="ctrl-group" style="position: relative;" id="clip-ttl-wrapper">
+                <label class="ctrl-label" for="clip-ttl">Expiry</label>
+                <div id="clip-ttl-btn" class="ctrl-input ctrl-select custom-select-btn" tabindex="0">24 hours</div>
+                <div id="clip-ttl-menu" class="custom-select-menu">
+                  <div class="custom-select-item" data-value="1h">1 hour</div>
+                  <div class="custom-select-item active" data-value="24h">24 hours</div>
+                  <div class="custom-select-item" data-value="7d">7 days</div>
+                </div>
+                <input id="clip-ttl" type="hidden" value="24h">
+              </div>
+
+              <div class="ctrl-group" style="justify-content:flex-end;">
+                <label class="ctrl-label" style="visibility:hidden;">Read policy</label>
+                <label class="ctrl-checkbox-wrapper">
+                  <input id="clip-burn-after-read" class="ctrl-checkbox-input" type="checkbox">
+                  <span class="ctrl-checkbox-box"></span>
+                  <span class="ctrl-checkbox-text">Burn after first read</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="clip-actions">
+              <button id="clip-create-btn" class="btn btn--accent">Encrypt & Create Share</button>
+            </div>
+            <div id="clip-create-status" class="clip-status" aria-live="polite"></div>
+
+            <div id="clip-share-results" class="clip-share-results">
+              <div class="clip-divider"></div>
+              <div class="clip-result-grid">
+                <div class="clip-result-card">
+                  <div class="clip-field">
+                    <label>Short Code</label>
+                    <input id="clip-short-code" class="ctrl-input clip-code-pill" type="text" readonly>
+                  </div>
+                  <div class="clip-actions">
+                    <button id="clip-copy-code" class="btn" type="button">Copy Code</button>
+                  </div>
+                </div>
+
+                <div class="clip-result-card">
+                  <div class="clip-field">
+                    <label>Secret Key</label>
+                    <div class="clip-field-row">
+                      <input id="clip-secret-key" class="ctrl-input" type="text" readonly>
+                      <button id="clip-copy-secret" class="btn" type="button">Copy Key</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="clip-result-card">
+                  <div class="clip-field">
+                    <label>Private Share Link</label>
+                    <div class="clip-field-row">
+                      <textarea id="clip-share-link" class="textarea" rows="3" readonly></textarea>
+                      <button id="clip-copy-link" class="btn" type="button">Copy Link</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="clip-result-card">
+                  <div class="clip-field">
+                    <label>Expires At</label>
+                    <input id="clip-expires-at" class="ctrl-input" type="text" readonly>
+                  </div>
+                </div>
+
+                <div class="clip-result-card">
+                  <div class="clip-field">
+                    <label>Share Link QR</label>
+                    <div class="clip-qr-panel">
+                      <div id="clip-qr-empty" class="clip-qr-empty">Create a clip to generate a QR code for the private link.</div>
+                      <div id="clip-qr"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="clipboard-column">
+          <div class="glass glass--static input-panel animate-in">
+            <div class="input-panel__header">
+              <span class="input-panel__title">Open Secure Clip</span>
+            </div>
+
+            <p class="clip-helper">Paste a full share link to auto-load the clip, or resolve a short code and enter the secret key separately.</p>
+
+            <div class="clip-field">
+              <label for="clip-link-input">Share Link</label>
+              <textarea id="clip-link-input" class="textarea" rows="3" placeholder="Paste a PrimeArtifact secure share link here..."></textarea>
+            </div>
+
+            <div class="clip-divider"></div>
+
+            <div class="clip-control-grid">
+              <div class="clip-field">
+                <label for="clip-receive-code">Short Code</label>
+                <input id="clip-receive-code" class="ctrl-input" type="text" maxlength="7" placeholder="ABC-DEF" spellcheck="false">
+              </div>
+              <div class="clip-field">
+                <label for="clip-receive-secret">Secret Key</label>
+                <input id="clip-receive-secret" class="ctrl-input" type="text" placeholder="Paste the secret key" spellcheck="false">
+              </div>
+            </div>
+
+            <div class="clip-actions">
+              <button id="clip-resolve-btn" class="btn" type="button">Resolve Code</button>
+              <button id="clip-fetch-btn" class="btn btn--accent" type="button">Fetch & Decrypt</button>
+            </div>
+            <div id="clip-fetch-status" class="clip-status" aria-live="polite"></div>
+
+            <div id="clip-metadata" class="clip-metadata">
+              <div class="clip-meta-item">
+                <span class="clip-meta-label">Short Code</span>
+                <span id="clip-meta-code" class="clip-meta-value">-</span>
+              </div>
+              <div class="clip-meta-item">
+                <span class="clip-meta-label">Expiry</span>
+                <span id="clip-meta-expiry" class="clip-meta-value">-</span>
+              </div>
+              <div class="clip-meta-item">
+                <span class="clip-meta-label">Reads</span>
+                <span id="clip-meta-reads" class="clip-meta-value">-</span>
+              </div>
+              <div class="clip-meta-item">
+                <span class="clip-meta-label">Mode</span>
+                <span id="clip-meta-mode" class="clip-meta-value">-</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="clip-output-panel" class="glass glass--static input-panel clip-output animate-in">
+            <div class="input-panel__header">
+              <span class="input-panel__title">Decrypted Output</span>
+            </div>
+            <textarea id="clip-output-text" class="textarea" readonly></textarea>
+            <div class="clip-actions">
+              <button id="clip-copy-output" class="btn" type="button">Copy Decrypted Text</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    
+  <!-- FAQ Modal & Overlay -->
+  <div class="faq-modal-overlay" id="faq-modal">
+    <div class="faq-modal">
+      <button class="faq-modal-close" id="close-faq" title="Close">&times;</button>
+      <h2><i class="fas fa-circle-question" style="color: var(--accent);"></i> Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>Is my clipboard data secure?</h3>
+        <p>Yes! This clipboard uses End-to-End Encryption (E2EE) with AES-GCM. Your data is encrypted locally in your browser before transmission, and only the recipient with the exact link can decrypt it.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How long is my clipboard stored?</h3>
+        <p>Your encrypted clipboard is stored temporarily. It will automatically self-destruct after a specific time limit (usually 24 hours) or after being viewed, ensuring perfect forward secrecy.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can the server read my data?</h3>
+        <p>No. The decryption key is passed in the URL hash (the part after the #), which is never sent to the server by your browser. We mathematically cannot read your clipboard.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const modal = document.getElementById('faq-modal');
+      const openBtn = document.getElementById('open-faq');
+      const closeBtn = document.getElementById('close-faq');
+      if(openBtn && modal && closeBtn) {
+        openBtn.addEventListener('click', () => modal.classList.add('active'));
+        closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('active');
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && modal.classList.contains('active')) {
+            modal.classList.remove('active');
+          }
+        });
+      }
+    });
+  </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is my clipboard data secure?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes! This clipboard uses End-to-End Encryption (E2EE) with AES-GCM. Your data is encrypted locally in your browser before transmission, and only the recipient with the exact link can decrypt it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long is my clipboard stored?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your encrypted clipboard is stored temporarily. It will automatically self-destruct after a specific time limit (usually 24 hours) or after being viewed, ensuring perfect forward secrecy."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can the server read my data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The decryption key is passed in the URL hash (the part after the #), which is never sent to the server by your browser. We mathematically cannot read your clipboard."
+      }
+    }
+  ]
+}
+    </script>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-md);">
+        <p>&copy; 2026 <a href="../../">PrimeArtifact</a> - Free online artifacts. No login. No tracking. No nonsense.</p>
+        <div style="display:flex;gap:var(--space-md);font-size:0.82rem;">
+          <a href="../../pages/about" style="color:var(--text-tertiary);text-decoration:none;">About</a>
+          <a href="../../pages/privacy" style="color:var(--text-tertiary);text-decoration:none;">Privacy</a>
+          <a href="../../pages/contact" style="color:var(--text-tertiary);text-decoration:none;">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../js/interactive.js"></script>
+  <script src="../../js/crypto-utils.js"></script>
+  <script src="../../js/clipboard.js"></script>
+</body>
+
+</html>
